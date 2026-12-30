@@ -17,7 +17,7 @@ It is general-purpose: your application registers its own kinds of account and e
 - **Least-privilege roles.** Separate roles for reading, posting, opening accounts, and recording digests; no role can write ledger tables directly. Ledger objects are owned by `ledger_owner`, a non-administrator role, so the write functions never run with administrator rights.
 - **Tenants anywhere.** Each tenant has its own roles, so a request routed to the wrong tenant is refused. A tenant can live in its own database or server, one deploy upgrades them all, and `move_tenant.sh` moves a tenant with its chain verified at the destination.
 - **Migration layers.** Core migrations here; your layer on top (see `examples/app-layer`). Tenant names are yours to choose, with an optional required prefix.
-- **Self-checking tests.** 161 checks covering normal use, input validation, roles and per-tenant isolation, moving tenants between databases, types and owners, reversals, concurrency, tampering, migrations, and agreement with the outside verifier, run in CI on PostgreSQL 14 to 17.
+- **Self-checking tests.** 169 checks covering normal use, input validation, roles and per-tenant isolation, moving tenants between databases, types and owners, reversals, concurrency, tampering, migrations, and agreement with the outside verifier, run in CI on PostgreSQL 14 to 17.
 
 ## Repository layout
 
