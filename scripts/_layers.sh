@@ -29,10 +29,11 @@ parse_layers() {
 migrate_target() {
   local target="$1" sub i
   [[ "$target" == shared ]] && sub=shared || sub=tenant
-  "$migrate" "$target" core "$root/db/core/$sub"
+  # "|| return": callers may use "||", which switches "set -e" off in here
+  "$migrate" "$target" core "$root/db/core/$sub" || return
   for i in "${!layer_names[@]}"; do
     if [[ -d "${layer_dirs[$i]}/$sub" ]]; then
-      "$migrate" "$target" "${layer_names[$i]}" "${layer_dirs[$i]}/$sub"
+      "$migrate" "$target" "${layer_names[$i]}" "${layer_dirs[$i]}/$sub" || return
     fi
   done
 }

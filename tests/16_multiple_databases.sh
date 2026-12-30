@@ -54,3 +54,34 @@ check "N11 without the application's types the move fails and leaves nothing beh
   "$rc:$(grep -c 'nothing from it was applied' <<<"$out"):$(q -d ledger_test_d -c "SELECT count(*) FROM pg_namespace WHERE nspname = 'tenant_alpha'")" "1:1:0"
 out="$(LEDGER_DB="$src" "$root/scripts/move_tenant.sh" tenant_alpha --to "$src" 2>&1)"; rc=$?
 check "N12 moving a tenant onto its own database is refused" "$rc" 2
+
+# A migration that fails for one tenant only, in the first of two databases
+LEDGER_DB=ledger_test_b "$root/scripts/provision_tenant.sh" tenant_delta >/dev/null
+q -d ledger_test_b -c "CREATE TABLE tenant_delta.probe (id int)"
+mkdir -p "$work/probe/tenant"
+echo 'CREATE TABLE ${tenant}.probe (id int);' > "$work/probe/tenant/V1__probe.sql"
+out="$("$root/scripts/upgrade.sh" --database ledger_test_b --database "$url" --database "$src" --layer probe="$work/probe" 2>&1)"; rc=$?
+check "N13 a tenant that fails before the last one fails the run" \
+  "$rc:$(grep -c 'tenant_delta/probe V1__probe.sql failed' <<<"$out"):$(grep -c '^applied tenant_gamma/probe' <<<"$out")" "1:1:0"
+check "N14 the databases that were not upgraded are listed, without passwords" \
+  "$(grep -c '^error: not upgraded: ' <<<"$out"):$(grep -c "not upgraded: $src\$" <<<"$out"):$(grep -c "$PGPASSWORD@" <<<"$out")" "2:1:0"
+
+# A core layer that fails must not be followed by the extension layers
+mkdir -p "$work/broken/shared" "$work/later/shared"
+echo 'SELECT 1/0;' > "$work/broken/shared/V1__broken.sql"
+echo 'CREATE TABLE public.later (id int);' > "$work/later/shared/V1__later.sql"
+out="$("$root/scripts/upgrade.sh" --database "$src" --layer broken="$work/broken" --layer later="$work/later" 2>&1)"; rc=$?
+check "N15 a failing shared layer stops the layers after it" \
+  "$rc:$(q -d "$src" -c "SELECT to_regclass('public.later') IS NULL")" "1:t"
+
+out="$("$root/scripts/upgrade.sh" --database ledger_test_b 2>&1)"; rc=$?
+check "N16 an unlisted default database with tenants is warned about" \
+  "$rc:$(grep -c '^warning: .*not listed' <<<"$out")" "0:1"
+out="$("$root/scripts/upgrade.sh" --database "$url" --database "$src" 2>&1)"
+check "N17 no warning when the default database is listed" "$(grep -c 'not listed' <<<"$out")" 0
+
+# The source keeps the history of a tenant that was moved away and dropped
+q -d "$src" -c "SET client_min_messages = warning" -c "DROP SCHEMA tenant_alpha CASCADE"
+out="$("$root/scripts/upgrade.sh" --database "$src" --layer probe="$work/probe" 2>&1)"; rc=$?
+check "N18 a tenant with history but no schema is skipped with a warning" \
+  "$rc:$(grep -c '^warning: skipped tenant_alpha' <<<"$out")" "0:1"

@@ -145,7 +145,7 @@ vendor/ledger/scripts/upgrade.sh --layer app=db/app \
   --database "postgresql://deploy@db-large-tenant.internal/ledger"
 ```
 
-Keep that list in your deploy configuration, generated from the same tenant directory your application uses (section 12).
+Treat any non-zero exit as a failed deploy. Only the listed databases are upgraded: the script cannot find others, though it warns if the database from the `PG*` variables holds tenants and is not listed. After moving a tenant and dropping its old schema, later upgrades of the old database skip it with a warning. Keep that list in your deploy configuration, generated from the same tenant directory your application uses (section 12).
 
 ## 8. Database logins and roles
 

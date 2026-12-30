@@ -94,7 +94,7 @@ We will build the ledger in PostgreSQL, inside each tenant's schema, with these 
 
 ## Validation
 
-Run with `scripts/run_tests.sh` on PostgreSQL 16 (2026-11-23). Each test file runs against a fresh database with the demo tenant `tenant_alpha` provisioned and seeded, and the script exits with an error if any check fails. All 73 checks passed at v0.2.0; at v0.3.0 the suite has 161 checks (see ADR-0002 and ADR-0003).
+Run with `scripts/run_tests.sh` on PostgreSQL 16 (2026-11-23). Each test file runs against a fresh database with the demo tenant `tenant_alpha` provisioned and seeded, and the script exits with an error if any check fails. All 73 checks passed at v0.2.0; at v0.3.0 the suite has 167 checks (see ADR-0002 and ADR-0003).
 
 - **Normal operation:** balanced entries accepted; unbalanced, single-line, overdrawing, and unknown-account entries rejected; true retries return the original entry; conflicting reuse of a reference rejected.
 - **Access control:** application roles cannot write to ledger tables, digests, or accounts directly, and each ledger role (`ledger_reader`, `ledger_poster`, `ledger_digest_writer`) can do only its own job; with triggers on, administrators cannot update, delete, or truncate ledger rows or reassign accounts.

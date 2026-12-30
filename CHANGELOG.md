@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- **`upgrade.sh --database` could report success after a failure.** If a migration failed in a listed database for the shared objects or for any tenant but the last, the run carried on and exited 0, and a failed core migration did not stop the extension layers. Any failure now stops the run with a non-zero exit, and the databases not upgraded are listed. If you deploy with `--database`, check that every tenant has its latest migrations.
+
+### Changed
+
+- `upgrade.sh` skips, with a warning, a tenant that has migration history but no schema (for example one dropped after `move_tenant.sh`).
+- `upgrade.sh --database` warns if the database from `LEDGER_DB` or the `PG*` variables holds tenants and is not listed.
+
 ## v0.3.0 (2026-11-23)
 
 A fresh start as a general-purpose ledger (ADR-0002). **Not upgradable from v0.1.x or v0.2.x:** the core migrations restart at V1, and `migrate.sh` rejects the changed files on an existing database by checksum. Create a new database. No release before this one was used with real data.

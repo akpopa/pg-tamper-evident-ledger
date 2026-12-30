@@ -70,4 +70,4 @@ The repository is meant to be public and usable by projects unrelated to that ap
 
 ## Validation
 
-161 checks on PostgreSQL 16 (2026-11-23), including the new files `12_types_and_accounts.sql` (registry, owners, `open_account()`, encoding) and `13_outside_verifier.sh` (Python verifier agrees with the database, including separators, quotes, accents and reversals, and catches the same tampering). Removing the owner type from the hashed line on purpose made both the database check and the outside verifier fail.
+167 checks on PostgreSQL 16 (2026-12-30), including the new files `12_types_and_accounts.sql` (registry, owners, `open_account()`, encoding) and `13_outside_verifier.sh` (Python verifier agrees with the database, including separators, quotes, accents and reversals, and catches the same tampering). Removing the owner type from the hashed line on purpose made both the database check and the outside verifier fail.
