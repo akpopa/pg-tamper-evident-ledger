@@ -85,3 +85,14 @@ q -d "$src" -c "SET client_min_messages = warning" -c "DROP SCHEMA tenant_alpha 
 out="$("$root/scripts/upgrade.sh" --database "$src" --layer probe="$work/probe" 2>&1)"; rc=$?
 check "N18 a tenant with history but no schema is skipped with a warning" \
   "$rc:$(grep -c '^warning: skipped tenant_alpha' <<<"$out")" "0:1"
+
+# One database is enough. A tenant whose core files fail (here: a changed
+# checksum) fails the run before any extension layer reaches it
+mkdir -p "$work/after/tenant"
+echo 'CREATE TABLE ${tenant}.after_core (id int);' > "$work/after/tenant/V1__after_core.sql"
+q -d ledger_test_b -c "UPDATE ledger_migrations.history SET checksum = 'changed' WHERE target = 'tenant_delta' AND layer = 'core' AND version = 1"
+out="$("$root/scripts/upgrade.sh" --database ledger_test_b --layer after="$work/after" 2>&1)"; rc=$?
+check "N19 with a single --database, a tenant that fails before the last one fails the run" \
+  "$rc:$(grep -c 'tenant_delta/core V1__ledger.sql was changed' <<<"$out")" "1:1"
+check "N20 a tenant whose core files fail gets no extension layer" \
+  "$(q -d ledger_test_b -c "SELECT count(*) FROM ledger_migrations.history WHERE layer = 'after'")" 0
